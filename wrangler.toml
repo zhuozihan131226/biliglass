@@ -1,0 +1,6 @@
+name = "biliglass-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Worker 没有 ffmpeg，因此只有 720P 及以下的 MP4 直出通道。
+# 1080P 及以上需要本地运行 node server.js。

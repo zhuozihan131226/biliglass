@@ -1,0 +1,6 @@
+node_modules/
+.workbuddy/
+.playwright-cli/
+*.log
+_test_worker.mjs
+.DS_Store

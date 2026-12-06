@@ -1,0 +1,13 @@
+{
+  "name": "bili-liquid-glass",
+  "version": "1.0.0",
+  "description": "B站视频提取与 MP4 下载工具 — Apple Liquid Glass 风格界面",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
