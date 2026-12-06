@@ -74,12 +74,29 @@
   const LOCAL_FALLBACK = 'http://127.0.0.1:3210';
   const apiUrl = (p) => API_BASE + p;
 
-  const OFFLINE_HINT =
-    '连接不到后端服务。若在本地使用，请在项目目录运行 node server.js 后打开 http://127.0.0.1:3210';
+  /**
+   * 离线提示要分场景：本地开发给运行指引，公网访问者不该看到「运行 node server.js」。
+   * 判定依据是本机回退地址是否同源 —— 页面由本地服务提供时才有意义。
+   */
+  const isLocalPage = (() => {
+    try {
+      const h = location.hostname;
+      return h === 'localhost' || h === '127.0.0.1' || h === '' || location.protocol === 'file:';
+    } catch {
+      return false;
+    }
+  })();
+
+  const OFFLINE_HINT = isLocalPage
+    ? '连接不到后端服务。请在项目目录运行 node server.js，然后打开 http://127.0.0.1:3210'
+    : '后端服务暂时不可用，请稍后重试。';
+
+  const OFFLINE_FOOTER = isLocalPage ? '本地服务未启动' : '云端后端未就绪';
 
   async function detectApiBase() {
     const configured = (window.BILIGLASS_CONFIG && window.BILIGLASS_CONFIG.apiBase) || '';
-    const candidates = configured ? [configured] : ['', LOCAL_FALLBACK];
+    // 公网页面不该去探测访问者本机的端口：既会失败，也会把 127.0.0.1 的探测报错打进控制台
+    const candidates = configured ? [configured] : isLocalPage ? ['', LOCAL_FALLBACK] : [''];
 
     for (const base of candidates) {
       try {
@@ -674,7 +691,7 @@
   // 探测服务：图片/下载链接都依赖这个结果，所以要在渲染前完成
   apiReady = detectApiBase().then(async (online) => {
     if (!online) {
-      el.ffmpegStatus.textContent = '本地服务未启动';
+      el.ffmpegStatus.textContent = OFFLINE_FOOTER;
       setStatus(OFFLINE_HINT, true);
       return;
     }
