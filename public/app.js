@@ -688,6 +688,23 @@
   const savedCookie = localStorage.getItem(COOKIE_KEY);
   if (savedCookie) el.cookieInput.value = savedCookie;
 
+  /**
+   * 公网页面的文案不能照搬本地版：「装进本地硬盘」「数据不出本机」在线上并不成立
+   * （视频流经 Cloudflare 代理，且无 ffmpeg 合并高清晰度）。按环境改写。
+   */
+  if (!isLocalPage) {
+    const hero = document.getElementById('heroTitle');
+    const pTitle = document.getElementById('privacyTitle');
+    const pText = document.getElementById('privacyText');
+    const mText = document.getElementById('mp4Text');
+    if (hero) hero.innerHTML = '把 B 站视频<br />一键存成 MP4';
+    if (pTitle) pTitle.textContent = '不依赖本机';
+    if (pText)
+      pText.textContent =
+        '打开网页即可使用，无需安装任何东西。视频流经 Cloudflare 边缘节点转发，直连 B 站。';
+    if (mText) mText.textContent = '720P 及以下直接输出完整 MP4，浏览器直接下载。更高清晰度需本地运行以启用 ffmpeg 合并。';
+  }
+
   // 探测服务：图片/下载链接都依赖这个结果，所以要在渲染前完成
   apiReady = detectApiBase().then(async (online) => {
     if (!online) {
